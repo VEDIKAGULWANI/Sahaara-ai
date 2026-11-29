@@ -1,1 +1,8 @@
-
+import { useState } from 'react';
+const LABELS = { patientName: 'नाम', gestationMonth: 'गर्भ का महीना', bp: 'ब्लड प्रेशर', hemoglobin: 'हीमोग्लोबिन', symptoms: 'खतरे के संकेत' };
+export default function PatientCard({ visit = {}, editable = false, onEdit, editedFields = [] }) {
+  const [editing, setEditing] = useState(null);
+  const values = { patientName: visit.patientName || 'नाम दर्ज करें', gestationMonth: visit.gestationMonth ? `${visit.gestationMonth}वां महीना${visit.gestationWeeks ? ` · ${visit.gestationWeeks} सप्ताह` : ''}` : '—', bp: visit.systolicBP != null ? `${visit.systolicBP}/${visit.diastolicBP} mmHg` : '—', hemoglobin: visit.hemoglobin != null ? `${visit.hemoglobin} g/dL` : 'दर्ज नहीं', symptoms: (visit.symptoms || []).length ? visit.symptoms.join(', ') : 'कोई संकेत दर्ज नहीं' };
+  const fields = ['patientName', 'gestationMonth', 'bp', 'hemoglobin', 'symptoms'];
+  return <section className="panel"><div className="section-heading"><div><p className="eyebrow">मातृ स्वास्थ्य सारांश</p><h2>मरीज़ का कार्ड</h2></div></div><div className="patient-grid">{fields.map((key) => <div className="patient-field" key={key}><small>{LABELS[key]}</small>{editing === key ? <form onSubmit={(e) => { e.preventDefault(); const v = new FormData(e.currentTarget).get('value'); onEdit(key, v); setEditing(null); }}><input name="value" autoFocus defaultValue={key === 'bp' ? `${visit.systolicBP || ''}/${visit.diastolicBP || ''}` : key === 'symptoms' ? (visit.symptoms || []).join(',') : visit[key] ?? ''}/><button>ठीक</button></form> : <button className="field-value" disabled={!editable} onClick={() => setEditing(key)}>{values[key]}{editable && <span> ✎</span>}</button>}{editedFields.some((x) => x.field === key || (key === 'bp' && x.field === 'bp')) && <em>आशा द्वारा बदला</em>}</div>)}</div></section>;
+}

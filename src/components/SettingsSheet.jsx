@@ -1,1 +1,6 @@
-
+import { useState } from 'react';
+export default function SettingsSheet({ open, onClose, provider, setProvider, onTest, profile, onSaveProfile }) {
+  const [name, setName] = useState(profile.ashaName); const [village, setVillage] = useState(profile.village);
+  if (!open) return null;
+  return <div className="sheet-backdrop" onClick={onClose}><section className="settings-sheet" onClick={(e) => e.stopPropagation()}><div className="section-heading"><div><p className="eyebrow">ऑफ़लाइन सेटअप</p><h2>सेटिंग्स</h2></div><button className="icon-button" onClick={onClose}>✕</button></div><label>वॉइस पहचान<select value={provider} onChange={(e) => setProvider(e.target.value)}><option value="webSpeech">Web Speech API</option><option value="gnani">Gnani AI (कॉन्फ़िगरेशन आवश्यक)</option></select></label><label>Gnani API key<input type="password" placeholder="वैकल्पिक" autoComplete="off"/></label><label>Gemini API key<input type="password" placeholder="वैकल्पिक · इस सत्र के लिए" autoComplete="off"/></label><hr/><label>आशा का नाम<input value={name} onChange={(e) => setName(e.target.value)}/></label><label>गाँव<input value={village} onChange={(e) => setVillage(e.target.value)}/></label><button className="button button-primary full" onClick={() => { onSaveProfile({ ashaName: name, village }); onClose(); }}>सेटिंग्स सहेजें</button><button className="button button-quiet full" onClick={onTest}>डेमो ट्रांसक्रिप्ट जाँचें</button><p className="privacy-note">डेमो और विज़िट डेटा आपके डिवाइस पर ही रहता है।</p></section></div>;
+}
