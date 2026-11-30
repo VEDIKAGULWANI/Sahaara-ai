@@ -10,7 +10,7 @@ Built for **India Runs on Voice — Scaler × Wispr Flow Hackathon 2026** · Hea
 | | |
 |---|---|
 | 🌐 **Live app** | https://sahaara-ai-mauve.vercel.app/ (open in Chrome, allow the microphone) |
-| 🎥 **Demo video (3 min)** | `ADD YOUR YOUTUBE / DRIVE LINK` |
+| 🎥 **Demo video (3 min)** | https://youtu.be/WE_iAOURowM |
 | 🐳 **Run locally** | `docker compose up --build` → http://localhost:3000 |
 | ✅ **Tests** | 105 / 105 passing (Vitest, 4 suites) |
 | 🔑 **API keys** | None required |
