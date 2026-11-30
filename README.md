@@ -1,95 +1,173 @@
-# Sahaara AI — ASHA ANC Sahayak
+# 🩺 Sahaara AI — ASHA ANC Sahayak
 
-**A voice-first ANC visit companion that helps ASHA workers turn a family conversation into a clear next step for maternal care.**
+**ASHA didi baat karti hain, Sahaara AI likhta hai.**
+*She talks. Sahaara writes.*
 
-> Mobile-first prototype preview: the app combines a guided visit, locally stored visit history, and explainable risk cards. Run it locally or with Docker to explore the interface.
+A voice-first Antenatal Care (ANC) visit copilot for India's ASHA workers. It listens to the normal conversation between an ASHA worker and a pregnant mother's family in **Hindi, Marathi or Hinglish**, and turns it into a structured visit record, an explainable risk alert, a WhatsApp referral slip and the next follow-up date. No typing, and no API key needed.
 
-## Run the app
+Built for **India Runs on Voice — Scaler × Wispr Flow Hackathon 2026** · Healthcare track · Built by voice with Wispr Flow.
 
-### Docker (recommended for the demo)
+| | |
+|---|---|
+| 🌐 **Live app** | https://sahaara-ai-mauve.vercel.app/ (open in Chrome, allow the microphone) |
+| 🎥 **Demo video (3 min)** | `ADD YOUR YOUTUBE / DRIVE LINK` |
+| 🐳 **Run locally** | `docker compose up --build` → http://localhost:3000 |
+| ✅ **Tests** | 105 / 105 passing (Vitest, 4 suites) |
+| 🔑 **API keys** | None required |
 
-```bash
-docker compose up --build
+---
+
+## 💡 The problem
+
+India has about **10 lakh ASHA workers**. They visit every home in the village, follow every pregnancy, and decide when a mother needs a doctor.
+
+What their day looks like now:
+- Paper registers and English, typing-heavy apps, even though many ASHA workers are more comfortable speaking than typing.
+- Visit notes get written twice: once in a diary at the home, then again in a register or app in the evening.
+- Danger signs (high BP, severe anaemia, bleeding) depend on the worker remembering and cross-checking thresholds in the middle of a conversation.
+- The 15-day and 30-day follow-ups are easy to lose track of across dozens of homes.
+
+Simple voice tools make a dangerous mistake. If the ASHA asks *"Khoon toh nahi aa raha?"* (no bleeding, right?) and the family says *"Nahi"*, a keyword matcher sees "khoon" and raises a false emergency.
+
+## ✨ The solution: one voice flow, start to finish
+
+```
+Morning queue ──► Start visit ──► Verbal consent ──► Natural conversation
+                                                         │
+          ┌──────────────────────────────────────────────┘
+          ▼
+Fields fill in live ──► Re-ask if a number looks wrong ──► Editable review card
+          │
+          ▼
+Risk level + "Why this alert" ──► Spoken guidance ──► WhatsApp referral + next visit date
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The multi-stage image runs the test suite and production build, then serves the static app with nginx. Stop it with `Ctrl+C`.
+### What makes it different
 
-### Local development
+| | Feature | Why it matters |
+|---|---------|----------------|
+| ⭐ | **Conversation Mode (Q&A pairing)** | Understands question → answer: *"Chakkar aa rahe hain kya?" → "Haan didi"* adds dizziness. *"Khoon toh nahi aa raha?" → "Nahi"* marks bleeding as **negated**, so there's no false emergency. |
+| 🗣️ | **Devanagari-first parsing** | Chrome returns Hindi/Marathi speech in Devanagari. The custom normalizer handles `१५०`, spoken numbers (*"एक सौ पचास"* → 150), ordinals (*आठवां महीना*), BP, Hb, weeks and 12 ANC danger signs. |
+| 🛡️ | **Safety before speed** | Asks for verbal consent before listening. If a number is implausible (*BP 150/950*) or heard with confidence below 0.75, the app asks again instead of guessing. The ASHA reviews and edits everything before saving. |
+| 📋 | **Explainable triage** | Deterministic rules based on MoHFW ANC / PMSMA danger signs: EMERGENCY / HIGH / MODERATE / NORMAL, with a reason chip for every rule that fired. **No LLM ever decides the risk level.** |
+| 📲 | **Action, not just data** | Spoken guidance in the worker's language, a one-tap WhatsApp referral slip, and an automatic follow-up date (+15 days for risk cases, +30 days for routine). |
+| 🌅 | **Morning priority queue** | *"Aaj kiske ghar pehle jaana hai?"* → the app answers out loud and highlights the most urgent mother. |
+| 🖨️ | **Print register** | The day's visits, printed as a register sheet in one click. |
+| 💬 | **Ask Sahaara** | Quick protocol questions by voice, answered from the same rule engine. |
+| 🌐 | **EN · हिंदी · मराठी** | The whole UI switches language, not just the speech. Hindi voice fallback when no Marathi TTS voice is installed. |
 
-```bash
-npm install
-npm run dev
-```
+Two capture modes: **Quick dictation** (the ASHA speaks the visit herself) and **Guided conversation** (question by question with the family).
 
-Vite prints the local URL after startup. Production assets can be generated with `npm run build` and tests run with `npm test -- --run`.
+---
 
-## Browser and connectivity
+## 🎙️ Built by voice with Wispr Flow
 
-Use Chrome or Edge for live speech input and speech output. Browser speech recognition availability and language support vary, and Web Speech recognition may require internet access. The sample transcript chips and typed input provide a mic-free fallback. The interface, bundled Devanagari font, triage rules, and visit log run in the browser without an application API key. Visit records are stored in browser local storage and stay on that device.
+This app was built hands-free. Every build prompt, edit and bug fix was dictated with **Wispr Flow** into an AI coding agent, in English, and in Hinglish when that was faster.
 
-## Three-minute judge demo
+`ADD 2–3 SHORT CLIPS OR GIFS HERE — e.g. docs/wispr-build-1.gif`
 
-1. **Normal ANC, Hindi (about 35 sec):** start a visit and play “Normal ANC.” Review the parsed vitals and routine risk result; show the 30-day follow-up.
-2. **Missing BP, multi-turn (about 35 sec):** play “Incomplete — Missing BP.” When the app asks for BP, tap “Play sample answer” or type `बीपी 134 बाय 86 है`. Review the completed visit summary.
-3. **Pre-eclampsia screening, Hindi (about 50 sec):** play “High-Risk Pre-eclampsia.” Confirm the low-confidence BP when asked. Review the risk explanation and same-day referral guidance; use Copy Slip or WhatsApp Share.
-4. **Marathi anaemia (about 40 sec):** switch to मराठी and play “Marathi Visit with Anaemia.” Show the high-risk result and Marathi guidance.
-5. **Emergency signs and local log (about 20 sec):** play “Emergency — Bleeding,” review the critical banner and 108 guidance, then open the visit log to show saved records and follow-up dates.
+Example prompts that were spoken, not typed:
+> `ADD 2–3 REAL PROMPTS YOU DICTATED — e.g. "Build the conversation pairing so that a symptom in the ASHA's question plus haan in the answer adds the symptom…"`
 
-## Visit architecture
+Why this matters: we built a voice-first product for people who'd rather speak than type, and we built it the same way.
+
+---
+
+## 🏗️ Architecture
 
 ```mermaid
 flowchart LR
-  Q[Morning queue / new visit] --> C[Consent]
-  C --> S[Live speech or demo transcript]
-  S --> P[Normalize and parse conversation]
-  P --> V[Validate and re-ask missing or uncertain values]
-  V --> R[Review and edit visit summary]
-  R --> T[Deterministic NHM risk engine]
-  T --> O[Guidance and referral slip]
-  O --> L[Local visit log and follow-up]
+  A[🎤 Web Speech API<br/>hi-IN · mr-IN] --> B[Normalizer<br/>Devanagari digits,<br/>number words, lexicon]
+  S[Sample conversations<br/>/ typed input] --> B
+  B --> C[Medical parser<br/>vitals + 12 danger signs<br/>+ negation]
+  C --> D[Conversation pairing<br/>question ↔ haan / nahi]
+  D --> E[Validation<br/>plausibility + confidence < 0.75]
+  E --> F[Visit state machine<br/>consent → listen → clarify → confirm]
+  F --> G[Risk engine<br/>deterministic MoHFW / PMSMA rules]
+  G --> H[Spoken guidance · WhatsApp slip<br/>follow-up date · visit log]
 ```
 
-The NLP modules extract visit facts; plausibility checks can request clarification. Risk classification is computed locally by the deterministic clinical rule engine. Optional extraction assistance does not set the risk tier.
+| Layer | Tech |
+|-------|------|
+| Frontend | React 19 + Vite, mobile-first CSS, self-hosted Noto Sans Devanagari |
+| Speech | Browser Web Speech API (STT + TTS); pluggable ASR interface with a Gnani.ai adapter **stub** for production |
+| Language & clinical logic | Custom JavaScript: normalizer, parser, conversation pairing, validation, reducer state machine, risk engine (~7,000 lines of original code) |
+| Storage | Browser `localStorage`; visit data never leaves the device |
+| Optional | Bring-your-own Gemini key for extra extraction help (session-only; the rule engine still decides risk) |
+| Tests | Vitest, 105 tests: parser, conversation, risk engine, state machine |
+| Deploy | Multi-stage Docker (tests → build → nginx on port 3000) · Vercel |
 
-## Risk rules shown in the prototype
+---
 
-These are screening rules implemented in `src/clinical/riskEngine.js`. The project brief cites MoHFW/NHM ANC guidance and PMSMA high-risk pregnancy criteria as the basis; local clinical protocols and a qualified provider take precedence.
+## ⚙️ Run it (zero API keys)
 
-| Tier | Implemented triggers (highest tier wins) | Prototype next step |
-| --- | --- | --- |
-| **CRITICAL** | Systolic BP ≥160 or diastolic BP ≥110; bleeding; convulsions; BP ≥140/90 with headache, blurred vision, or severe abdominal pain; leaking fluid before month 9 | Call 108 and refer to FRU / district hospital immediately |
-| **HIGH** | BP ≥140 systolic or ≥90 diastolic; Hb <7 g/dL; edema with headache, dizziness, or blurred vision; reduced fetal movement; breathlessness; term leaking fluid | Same-day PHC / CHC assessment |
-| **MODERATE** | BP 130–139 systolic or 85–89 diastolic; Hb 7.0–9.9 g/dL; fever; marked weakness; isolated edema; standalone headache or dizziness | Early review, counselling, and follow-up |
-| **LOW** | No higher-tier rule triggered | Routine ANC care and follow-up |
+**Docker (recommended):**
+```bash
+git clone https://github.com/VEDIKAGULWANI/Sahaara-ai.git
+cd Sahaara-ai
+docker compose up --build
+```
+Open http://localhost:3000. The build runs all 105 tests first, so a broken parser fails the build.
 
-Follow-up is set to **15 days** for CRITICAL, HIGH, and MODERATE, and **30 days** for LOW. A critical result also says to call 108 now. Each result includes the screening disclaimer: it is decision support, not a diagnosis; follow ANM / MO advice.
-
-## Tests
-
-Last verified with:
-
-```text
+**Local:**
+```bash
+npm ci
 npm test -- --run
-Test Files  4 passed (4)
-Tests      105 passed (105)
+npm run dev
 ```
 
-The Docker build runs the same test command before `npm run build`.
+**Browser:** use Chrome or Edge for live voice. The sample conversation chips and the "Type instead" box work in any browser, with no mic needed.
 
-## Built by voice with Wispr Flow
+---
 
-Sahaara AI was shaped around voice-first field work: concise spoken prompts, conversation samples for mic-free judging, and a review step that keeps the ASHA in control of the recorded facts.
+## 🎬 Try it in 2 minutes
 
-## Limitations
+1. **Ask Sahaara / Queue** → tap the mic, say *"Aaj kiske ghar pehle jaana hai?"*
+2. **Start a New Visit** → say *"haan"* to consent → try this conversation:
+   - *"Patient ka naam Sunita Patil hai. Aathva mahina chal raha hai."*
+   - *"BP ek sau pachaas by pachaanve aaya hai."*
+   - *"Chakkar aa rahe hain kya?"* → *"Haan didi."*
+   - *"Khoon toh nahi aa raha?"* → *"Nahi."*
+   - *"Pairon mein sujan hai kya?"* → *"Haan didi."*
+3. **End visit** → review the card → **HIGH risk**: dizziness + swelling + BP 150/95, bleeding marked negated.
+4. No mic? Tap any sample: **Normal (Hindi) · Pre-eclampsia · Missing BP · Marathi anaemia · Emergency bleeding**.
 
-- Browser speech recognition support varies by browser and language and may require an internet connection.
-- This is a prototype for screening support, not a diagnosis or a substitute for an ANM, medical officer, or local referral protocol.
-- The rules and sample flows have not been clinically validated for deployment.
-- Visit data stays in this browser’s local storage. Clearing browser data removes it; it is not synced or backed up.
-- ASR provider integrations such as Gnani are configuration stubs; the local clinical risk engine remains deterministic.
+---
 
-## Roadmap
+## 🩺 Risk rules
 
-- **Offline speech recognition:** evaluate Vosk or Whisper-tiny for supported low-connectivity devices.
-- **More languages:** add locally reviewed prompts, speech support, and clinical UI translations for additional Indian languages.
-- **ABDM / RCH export:** explore secure, consent-based interoperability with approved maternal-care systems.
+| Level | Triggers (any) | Action |
+|-------|----------------|--------|
+| 🔴 EMERGENCY | BP ≥ 160/110 · bleeding · convulsions · BP ≥ 140/90 with headache, blurred vision or severe abdominal pain · leaking fluid before month 9 | Call 108, refer to FRU / district hospital |
+| 🟠 HIGH | BP ≥ 140/90 · Hb < 7 · swelling + headache/dizziness/blurred vision · reduced fetal movement · breathlessness | Refer to PHC/CHC today |
+| 🟡 MODERATE | BP 130–139 / 85–89 · Hb 7.0–9.9 · fever · weakness · swelling alone | Early ANC visit, IFA counselling |
+| 🟢 NORMAL | None of the above | Routine ANC schedule |
+
+Thresholds live in one config object in `src/clinical/riskEngine.js`, referencing MoHFW ANC guidelines and PMSMA high-risk pregnancy criteria.
+
+> ⚠️ Sahaara AI is screening support, not a diagnosis. It has not been clinically validated. ASHA workers should always follow ANM / Medical Officer advice.
+
+---
+
+## 🚧 Honest limitations
+
+- **Speech recognition needs internet.** Chrome's Web Speech API sends audio to the browser's speech service. Parsing, triage and the visit log run in the browser and keep data on the device.
+- Accuracy depends on the browser's Hindi/Marathi recognition. Noisy homes and strong dialects will cause mistakes, which is why the app re-asks and lets the ASHA edit everything before saving.
+- No speaker diarization: conversation pairing works on the order of turns.
+- Gnani.ai is a documented adapter stub, not a live integration.
+
+## 🛣️ Roadmap
+
+- Gnani.ai / offline Indic ASR for noisy rural homes
+- Proper offline mode (service worker) and sync
+- Field testing with ASHA workers and ANMs in Maharashtra
+- Export to RCH / ABDM formats
+- More languages: Gujarati, Kannada, Telugu
+
+---
+
+## 👩‍💻 Team
+
+**Team Sahaara** — Vedika Gulwani & Leena Gulwani.
+
+*Sahaara AI — ASHA didi ki awaaz, har maa ka sahaara.*
