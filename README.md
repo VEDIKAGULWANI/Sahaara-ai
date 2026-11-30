@@ -64,12 +64,14 @@ Two capture modes: **Quick dictation** (the ASHA speaks the visit herself) and *
 
 This app was built hands-free. Every build prompt, edit and bug fix was dictated with **Wispr Flow** into an AI coding agent, in English, and in Hinglish when that was faster.
 
-`ADD 2–3 SHORT CLIPS OR GIFS HERE — e.g. docs/wispr-build-1.gif`
+https://github.com/user-attachments/assets/542a8bb1-c6d9-4d98-aca7-8724ef29f0b3
 
-Example prompts that were spoken, not typed:
-> `ADD 2–3 REAL PROMPTS YOU DICTATED — e.g. "Build the conversation pairing so that a symptom in the ASHA's question plus haan in the answer adds the symptom…"`
+**Example prompts dictated (not typed):**
+- *"Build conversation pairing so that a symptom in the ASHA's question plus haan in the answer adds the symptom, and nahi marks it negated so no false alarm fires."*
+- *"Add a Devanagari normalizer that converts Hindi and Marathi digits, spoken numbers like ek sau pachaas, and ordinals like aathva mahina into structured clinical fields."*
+- *"Re-ask the user if BP or Hb is implausible or speech confidence is below 0.75, and show an editable confirmation card before saving."*
 
-Why this matters: we built a voice-first product for people who'd rather speak than type, and we built it the same way.
+**Why this matters:** We built a voice-first product for frontline workers who would rather speak than type, and we built it the exact same way.
 
 ---
 
